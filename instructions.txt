@@ -1,0 +1,66 @@
+# KiCad Build Instructions for Ubuntu Linux
+# ============================================
+# Run these commands in order on your Ubuntu machine.
+# Clone the repo first if you haven't already:
+#   git clone https://github.com/KiCad/kicad-source-mirror.git
+#   cd kicad-source-mirror
+
+# --------------------------------------------
+# STEP 1: Install dependencies
+# --------------------------------------------
+
+sudo apt update
+sudo apt install -y \
+  build-essential cmake git ninja-build pkg-config \
+  libwxgtk3.2-dev \
+  libboost-all-dev \
+  libcairo2-dev \
+  libpixman-1-dev \
+  libcurl4-openssl-dev \
+  libssl-dev \
+  zlib1g-dev \
+  libzstd-dev \
+  libfreetype-dev \
+  libharfbuzz-dev \
+  libfontconfig-dev \
+  libgl-dev \
+  libglm-dev \
+  libgit2-dev \
+  libngspice0-dev \
+  python3-dev \
+  libprotobuf-dev protobuf-compiler \
+  libocct-foundation-dev libocct-modeling-algorithms-dev \
+  libocct-modeling-data-dev libocct-ocaf-dev \
+  libocct-visualization-dev libocct-draw-dev \
+  gettext
+
+# NOTE: If libwxgtk3.2-dev is not found (Ubuntu 22.04 or older), run this first:
+#   sudo add-apt-repository ppa:wxformbuilder/wxwidgets
+#   sudo apt update
+# Then re-run the apt install above.
+
+# --------------------------------------------
+# STEP 2: Configure with CMake
+# --------------------------------------------
+
+mkdir build && cd build
+
+cmake .. \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DKICAD_SCRIPTING_WXPYTHON=ON \
+  -DKICAD_USE_OCC=ON \
+  -G Ninja
+
+# --------------------------------------------
+# STEP 3: Build (uses all CPU cores)
+# --------------------------------------------
+
+ninja -j$(nproc)
+
+# --------------------------------------------
+# STEP 4: Install (optional)
+# --------------------------------------------
+
+sudo ninja install
+
+# KiCad will be installed to /usr/local/bin by default.
