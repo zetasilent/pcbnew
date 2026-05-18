@@ -287,6 +287,10 @@ option( KICAD_IDF_TOOLS
     "Build additional idf tools"
     ON )
 
+option( KICAD_BUILD_PCBNEW_ONLY
+    "Build only the pcbnew PCB editor; skip eeschema, gerbview, and all other apps"
+    OFF )
+
 # Global setting: exports are explicit
 set( CMAKE_CXX_VISIBILITY_PRESET "hidden" )
 set( CMAKE_VISIBILITY_INLINES_HIDDEN ON )
@@ -731,13 +735,18 @@ else()
         CACHE PATH "Location of KiCad binaries." FORCE )
 
     # some paths to single app bundle
-    set( OSX_BUNDLE_MAIN "KiCad.app" )
+    if( KICAD_BUILD_PCBNEW_ONLY )
+        set( OSX_BUNDLE_MAIN "pcbnew.app" )
+        set( OSX_BUNDLE_BUILD_DIR "${CMAKE_BINARY_DIR}/pcbnew/${OSX_BUNDLE_MAIN}" )
+    else()
+        set( OSX_BUNDLE_MAIN "KiCad.app" )
+        set( OSX_BUNDLE_BUILD_DIR "${CMAKE_BINARY_DIR}/kicad/${OSX_BUNDLE_MAIN}" )
+    endif()
     set( OSX_BUNDLE_BIN_DIR "Contents/MacOS" )
     set( OSX_BUNDLE_LIB_DIR "Contents/Frameworks" )
     set( OSX_BUNDLE_KIFACE_DIR "Contents/PlugIns" )
     set( OSX_BUNDLE_SUP_DIR "Contents/SharedSupport" )
     set( OSX_BUNDLE_APP_DIR "Contents/Applications" )
-    set( OSX_BUNDLE_BUILD_DIR "${CMAKE_BINARY_DIR}/kicad/${OSX_BUNDLE_MAIN}" )
     set( OSX_BUNDLE_BUILD_BIN_DIR "${OSX_BUNDLE_BUILD_DIR}/${OSX_BUNDLE_BIN_DIR}" )
     set( OSX_BUNDLE_BUILD_LIB_DIR "${OSX_BUNDLE_BUILD_DIR}/${OSX_BUNDLE_LIB_DIR}" )
     set( OSX_BUNDLE_BUILD_KIFACE_DIR "${OSX_BUNDLE_BUILD_DIR}/${OSX_BUNDLE_KIFACE_DIR}" )
@@ -1108,17 +1117,20 @@ add_subdirectory( thirdparty )
 add_subdirectory( libs )
 add_subdirectory( common )
 add_subdirectory( 3d-viewer )
-add_subdirectory( eeschema )
-add_subdirectory( gerbview )
 add_subdirectory( pcbnew )
-add_subdirectory( pagelayout_editor )
-add_subdirectory( bitmap2component )
-add_subdirectory( pcb_calculator )
-add_subdirectory( plugins )             # 3D plugins must be built before kicad
-add_subdirectory( cvpcb )               # must be after pcbnew
-add_subdirectory( kicad )               # should follow pcbnew, eeschema, api
-add_subdirectory( tools )
-add_subdirectory( utils )
+
+if( NOT KICAD_BUILD_PCBNEW_ONLY )
+    add_subdirectory( eeschema )
+    add_subdirectory( gerbview )
+    add_subdirectory( pagelayout_editor )
+    add_subdirectory( bitmap2component )
+    add_subdirectory( pcb_calculator )
+    add_subdirectory( plugins )             # 3D plugins must be built before kicad
+    add_subdirectory( cvpcb )               # must be after pcbnew
+    add_subdirectory( kicad )               # should follow pcbnew, eeschema, api
+    add_subdirectory( tools )
+    add_subdirectory( utils )
+endif()
 
 if( KICAD_BUILD_QA_TESTS )
     add_subdirectory( qa )

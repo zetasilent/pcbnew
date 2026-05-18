@@ -800,6 +800,15 @@ if( APPLE )
         COMPONENT binary
         )
 
+    if( KICAD_BUILD_PCBNEW_ONLY )
+        # In standalone mode pcbnew.app is self-contained: install the kiface
+        # directly into its own PlugIns directory.
+        install( TARGETS pcbnew_kiface
+            DESTINATION ${KICAD_BIN}/pcbnew.app/Contents/PlugIns
+            COMPONENT binary
+            )
+    endif()
+
     install( CODE "
         set( KICAD_CMAKE_MODULE_PATH \"${KICAD_CMAKE_MODULE_PATH}\" )
         set( KICAD_BIN \"${KICAD_BIN}\" )
@@ -814,7 +823,7 @@ if( APPLE )
 #Install any dependencies
         install_runtime_deps( "${KICAD_BIN}/pcbnew.app/Contents/MacOS/pcbnew"
             "${OSX_BUNDLE_BUILD_KIFACE_DIR}/_pcbnew.kiface"
-            ""
+            "${KICAD_BIN}/pcbnew.app/Contents/Frameworks"
             )
     ]] )
 else()
